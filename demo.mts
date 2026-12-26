@@ -37,8 +37,52 @@ function findCourse(skill: string): Promise<Course> {
 
 const app = express();
 
+ const page = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Recommendation</title>
+</head>
+<body style="font-family:Arial; text-align:center; margin-top:40px">
+  <h2>Course Recommendation</h2>
+  <select id="skill">
+    <option value="">Choose a skill</option>
+    <option value="javascript">JavaScript</option>
+    <option value="react">React</option>
+    <option value="node">Node.js</option>
+    <option value="sql">SQL</option>
+    <option value="java">Java (not available)</option>
+  </select>
+  <button id="btn">Recommend</button>
+  <p id="result"></p>
+  <script>
+    document.getElementById("btn").onclick = async () => {
+      const result = document.getElementById("result");
+      result.textContent = "Loading...";
+      try {
+        const skill = document.getElementById("skill").value;
+        const response = await fetch("/recommend?skill=" + encodeURIComponent(skill));
+        const data = await response.json();
+        if (!data.success) {
+          result.textContent = data.message;
+          return;
+        }
+        const link = document.createElement("a");
+        link.href = data.course.url;
+        link.target = "_blank";
+        link.textContent = data.course.title;
+        result.replaceChildren(link);
+      } catch (error) {
+        result.textContent = "Could not reach the server.";
+      }
+    };
+  </script>
+</body>
+</html>`;
+
 app.get("/", (_req: Request, res: Response) => {
-  res.send("Course Recommendation API. Try /recommend?skill=react");
+  res.send(page);
 });
 
 // Async/await with try/catch
@@ -64,4 +108,5 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ success: false, message: "Internal server error" });
 });
 
-app.listen(3000, () => console.log("Server running at http://localhost:3000")); 
+  const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => console.log("Server running on port " + PORT));
